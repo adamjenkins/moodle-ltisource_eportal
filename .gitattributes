@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.php text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.mustache text eol=lf
+*.feature text eol=lf
+*.xml text eol=lf
