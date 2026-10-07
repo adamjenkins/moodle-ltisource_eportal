@@ -50,8 +50,8 @@ class org_updated extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '{$this->userid}' updated the learning e-portal organisation codes of the course category with id " .
-            "'{$this->contextinstanceid}'.";
+        return "The user with id '{$this->userid}' updated the learning e-portal organisation codes of the course category " .
+            "with id '{$this->contextinstanceid}'.";
     }
 
     /**

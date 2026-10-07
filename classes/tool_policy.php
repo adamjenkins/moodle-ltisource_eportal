@@ -45,10 +45,15 @@ final class tool_policy {
      * @param bool $sendclassname send custom classname [GT-4]
      */
     public function __construct(
+        /** @var bool the 学習eポータル profile applies to launches */
         public readonly bool $enabled,
+        /** @var string SUBJECT_UUID or SUBJECT_MOODLE */
         public readonly string $subjectmode,
+        /** @var bool send display names (name/given_name/family_name) [GT-3] */
         public readonly bool $sendname,
+        /** @var bool send custom grade [GT-4] */
         public readonly bool $sendgrade,
+        /** @var bool send custom classname [GT-4] */
         public readonly bool $sendclassname,
     ) {
         if (!in_array($subjectmode, [self::SUBJECT_UUID, self::SUBJECT_MOODLE], true)) {

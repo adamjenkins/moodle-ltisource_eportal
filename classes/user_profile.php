@@ -64,17 +64,29 @@ final class user_profile {
      * @param string|null $preferredgiven
      */
     public function __construct(
+        /** @var int Moodle user id */
         public readonly int $userid,
+        /** @var string|null lower-case UUID from the source-of-truth table */
         public readonly ?string $uuid,
+        /** @var string S, B or P */
         public readonly string $accounttype,
+        /** @var string|null student or teacher */
         public readonly ?string $role,
+        /** @var string|null 文科省学校コード */
         public readonly ?string $schoolcode,
+        /** @var string|null municipality or prefecture code (B/P accounts) */
         public readonly ?string $orgcode,
+        /** @var string|null 学年コード */
         public readonly ?string $grade,
+        /** @var string|null 主所属クラス名 */
         public readonly ?string $classname,
+        /** @var string|null 出席番号 */
         public readonly ?string $shussekino,
+        /** @var string|null 年度 */
         public readonly ?string $schoolyear,
+        /** @var string|null 表示氏名(姓) */
         public readonly ?string $preferredfamily,
+        /** @var string|null 表示氏名(名) */
         public readonly ?string $preferredgiven,
     ) {
     }

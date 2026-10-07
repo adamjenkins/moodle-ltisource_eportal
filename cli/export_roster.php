@@ -82,8 +82,11 @@ if ($options['schoolcode'] === '') {
 }
 
 try {
-    $exporter = new roster_exporter((string) $options['schoolcode'], !empty($options['includeemail']),
-        !empty($options['createmissing']));
+    $exporter = new roster_exporter(
+        (string) $options['schoolcode'],
+        !empty($options['includeemail']),
+        !empty($options['createmissing'])
+    );
 } catch (invalid_parameter_exception $e) {
     cli_error(get_string('error:invalidcode_schoolcode', 'ltisource_eportal'));
 }

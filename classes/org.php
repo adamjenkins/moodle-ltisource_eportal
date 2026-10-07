@@ -126,7 +126,7 @@ final class org {
      * Upsert the row for a category. A null value leaves a column unchanged, '' clears it.
      *
      * @param int $categoryid
-     * @param array<string, ?string> $codes keys from self::CODES
+     * @param array $codes keys from self::CODES (array<string,?string>)
      * @param string $source manual | oneroster
      * @return void
      * @throws \invalid_parameter_exception on an unknown key, an invalid code or an unknown category
@@ -201,7 +201,7 @@ final class org {
             'municipalitycode' => (bool) preg_match('/^\d{5,6}$/', $value),
             // 2-digit JIS X 0401 code or 6-digit 都道府県 団体コード (V-1 OPEN).
             'prefecturecode' => (bool) preg_match('/^(\d{2}|\d{6})$/', $value),
-            // 文科省「教育委員会コード」, 6 digits (SPEC C-6).
+            // MEXT 文科省「教育委員会コード」, 6 digits (SPEC C-6).
             'boardcode' => (bool) preg_match('/^\d{6}$/', $value),
             'name' => \core_text::strlen($value) <= 255,
             default => false,

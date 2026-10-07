@@ -160,8 +160,10 @@ final class profile_fields {
         $now = time();
         foreach ($DB->get_records_sql_menu($sql, ['fieldid' => $fieldid]) as $userid => $data) {
             $uuid = strtolower(trim((string) $data));
-            if (!\ltisource_eportal\identity::is_valid_uuid($uuid)
-                    || $DB->record_exists('ltisource_eportal_uuid', ['uuid' => $uuid])) {
+            if (
+                !\ltisource_eportal\identity::is_valid_uuid($uuid)
+                    || $DB->record_exists('ltisource_eportal_uuid', ['uuid' => $uuid])
+            ) {
                 continue;
             }
             $DB->insert_record('ltisource_eportal_uuid', (object) [
@@ -259,7 +261,7 @@ final class profile_fields {
      * Write eportal* values of a user. null or '' removes the stored value. No validation here.
      *
      * @param int $userid
-     * @param array<string, ?string> $values shortname => value
+     * @param array $values shortname => value (array<string,?string>)
      * @return void
      */
     public static function set_values(int $userid, array $values): void {

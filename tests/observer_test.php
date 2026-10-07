@@ -133,7 +133,9 @@ final class observer_test extends \advanced_testcase {
 
         $this->assertFalse($DB->record_exists('ltisource_eportal_uuid', ['userid' => $user->id]));
         $this->assertNull(identity::find_userid_by_uuid($uuid));
-        $this->assertTrue($DB->record_exists('ltisource_eportal_uuid_log',
-            ['userid' => $user->id, 'action' => 'delete', 'uuid' => $uuid]));
+        $this->assertTrue($DB->record_exists(
+            'ltisource_eportal_uuid_log',
+            ['userid' => $user->id, 'action' => 'delete', 'uuid' => $uuid]
+        ));
     }
 }

@@ -33,8 +33,13 @@ $action = optional_param('action', '', PARAM_ALPHA);
 
 $baseurl = new moodle_url('/mod/lti/source/eportal/index.php');
 $pageurl = $typeid ? new moodle_url($baseurl, ['typeid' => $typeid]) : $baseurl;
-\ltisource_eportal\local\page::setup_system_page('ltisource_eportal_tools', 'ltisource/eportal:managetools', $pageurl,
-    get_string('toolpolicies', 'ltisource_eportal'));
+require_login(null, false);
+\ltisource_eportal\local\page::setup_system_page(
+    'ltisource_eportal_tools',
+    'ltisource/eportal:managetools',
+    $pageurl,
+    get_string('toolpolicies', 'ltisource_eportal')
+);
 $context = context_system::instance();
 
 if ($typeid) {
@@ -103,8 +108,11 @@ foreach ($types as $type) {
     }
     $warnings = $policy->enabled ? tool_policy::get_service_warnings((int) $type->id) : [];
     $coursename = ((int) $type->course === (int) SITEID) ? get_string('site')
-        : format_string((string) $DB->get_field('course', 'fullname', ['id' => $type->course]), true,
-            ['context' => $context, 'escape' => false]);
+        : format_string(
+            (string) $DB->get_field('course', 'fullname', ['id' => $type->course]),
+            true,
+            ['context' => $context, 'escape' => false]
+        );
     $rows[] = [
         'name' => format_string($type->name, true, ['context' => $context, 'escape' => false]),
         'course' => $coursename,

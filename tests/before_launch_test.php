@@ -191,8 +191,21 @@ final class before_launch_test extends \advanced_testcase {
         $PAGE->set_course($this->course);
 
         $returnurl = new \moodle_url('/mod/lti/contentitem_return.php', ['course' => $this->course->id, 'id' => $this->typeid]);
-        $request = lti_build_content_item_selection_request($this->typeid, $this->course, $returnurl, '', '', [], [],
-            false, true, false, false, false, 'nonce-dl');
+        $request = lti_build_content_item_selection_request(
+            $this->typeid,
+            $this->course,
+            $returnurl,
+            '',
+            '',
+            [],
+            [],
+            false,
+            true,
+            false,
+            false,
+            false,
+            'nonce-dl'
+        );
         $claims = $this->decode($request->params['id_token']);
 
         $this->assertSame('LtiDeepLinkingRequest', $claims['https://purl.imsglobal.org/spec/lti/claim/message_type']);
@@ -210,8 +223,12 @@ final class before_launch_test extends \advanced_testcase {
         $this->setUser($this->teacher);
         $PAGE->set_course($this->course);
 
-        [, $params] = lti_get_launch_data(clone $this->instance, 'nonce-review', 'LtiSubmissionReviewRequest',
-            (int) $this->student->id);
+        [, $params] = lti_get_launch_data(
+            clone $this->instance,
+            'nonce-review',
+            'LtiSubmissionReviewRequest',
+            (int) $this->student->id
+        );
         $claims = $this->decode($params['id_token']);
 
         $this->assertSame(self::STUDENT_UUID, $claims['https://purl.imsglobal.org/spec/lti/claim/for_user']['user_id']);

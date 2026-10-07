@@ -44,9 +44,13 @@ final class claim_builder {
      * @param tool_policy $policy what the launch may disclose
      */
     public function __construct(
+        /** @var int the launching user */
         private int $userid,
+        /** @var \context the launch context (module or course) */
         private \context $context,
+        /** @var bool the caller's own "is instructor here" decision */
         private bool $instructor,
+        /** @var tool_policy what the launch may disclose */
         private tool_policy $policy,
     ) {
     }

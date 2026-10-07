@@ -61,8 +61,10 @@ EOT;
     exit(0);
 }
 
-if (\core\plugin_manager::instance()->get_plugin_info('tool_oneroster') === null
-        || !class_exists('\tool_oneroster\api')) {
+if (
+    \core\plugin_manager::instance()->get_plugin_info('tool_oneroster') === null
+        || !class_exists('\tool_oneroster\api')
+) {
     cli_error(get_string('nooneroster', 'ltisource_eportal'));
 }
 

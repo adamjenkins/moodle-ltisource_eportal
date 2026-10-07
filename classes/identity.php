@@ -302,7 +302,7 @@ final class identity {
      * validated before anything is written.
      *
      * @param int $userid
-     * @param array<string, ?string> $values
+     * @param array $values (array<string,?string>)
      * @return void
      * @throws \invalid_parameter_exception on an unknown key or an invalid value
      */

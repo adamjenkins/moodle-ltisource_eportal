@@ -29,8 +29,13 @@ use ltisource_eportal\form\export_form;
 use ltisource_eportal\local\roster_exporter;
 
 $url = new moodle_url('/mod/lti/source/eportal/export.php');
-\ltisource_eportal\local\page::setup_system_page('ltisource_eportal_export', 'ltisource/eportal:exportroster', $url,
-    get_string('exportroster', 'ltisource_eportal'));
+require_login(null, false);
+\ltisource_eportal\local\page::setup_system_page(
+    'ltisource_eportal_export',
+    'ltisource/eportal:exportroster',
+    $url,
+    get_string('exportroster', 'ltisource_eportal')
+);
 
 $codes = roster_exporter::get_school_codes();
 $form = new export_form($url, ['schoolcodes' => $codes]);

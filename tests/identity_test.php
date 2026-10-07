@@ -134,10 +134,14 @@ final class identity_test extends \advanced_testcase {
         $this->assertSame(self::SAMPLE_UUID, profile_fields::get_values((int) $user->id)['eportaluuid']);
         $this->assertSame((int) $user->id, identity::find_userid_by_uuid(self::SAMPLE_UUID));
         $this->assertSame((int) $user->id, identity::find_userid_by_uuid(' ' . strtoupper(self::SAMPLE_UUID) . ' '));
-        $this->assertSame(identity::SOURCE_ROSTER,
-            $DB->get_field('ltisource_eportal_uuid', 'source', ['userid' => $user->id]));
-        $this->assertEquals(1, $DB->count_records('ltisource_eportal_uuid_log',
-            ['userid' => $user->id, 'action' => 'assign']));
+        $this->assertSame(
+            identity::SOURCE_ROSTER,
+            $DB->get_field('ltisource_eportal_uuid', 'source', ['userid' => $user->id])
+        );
+        $this->assertEquals(1, $DB->count_records(
+            'ltisource_eportal_uuid_log',
+            ['userid' => $user->id, 'action' => 'assign']
+        ));
         $this->assertCount(1, $events);
         $this->assertEquals($user->id, reset($events)->relateduserid);
 
@@ -199,8 +203,10 @@ final class identity_test extends \advanced_testcase {
         $uuid = identity::get_or_create_uuid((int) $user->id);
         $this->assertTrue(identity::is_valid_uuid($uuid, true));
         $this->assertSame($uuid, identity::get_or_create_uuid((int) $user->id));
-        $this->assertSame(identity::SOURCE_PORTAL,
-            $DB->get_field('ltisource_eportal_uuid', 'source', ['userid' => $user->id]));
+        $this->assertSame(
+            identity::SOURCE_PORTAL,
+            $DB->get_field('ltisource_eportal_uuid', 'source', ['userid' => $user->id])
+        );
     }
 
     /**

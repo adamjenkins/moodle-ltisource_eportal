@@ -39,8 +39,12 @@ class export_form extends \moodleform {
         $mform = $this->_form;
         $codes = $this->_customdata['schoolcodes'] ?? [];
 
-        $mform->addElement('select', 'schoolcode', get_string('org:schoolcode', 'ltisource_eportal'),
-            array_combine($codes, $codes));
+        $mform->addElement(
+            'select',
+            'schoolcode',
+            get_string('org:schoolcode', 'ltisource_eportal'),
+            array_combine($codes, $codes)
+        );
         $mform->addRule('schoolcode', null, 'required', null, 'client');
 
         $mform->addElement('advcheckbox', 'includeemail', get_string('export:includeemail', 'ltisource_eportal'));

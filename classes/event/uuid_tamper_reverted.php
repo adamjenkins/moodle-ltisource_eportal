@@ -50,7 +50,8 @@ class uuid_tamper_reverted extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "A change to the UUID profile field of the user with id '{$this->relateduserid}' was reverted to the registered value.";
+        return "A change to the UUID profile field of the user with id '{$this->relateduserid}' was reverted to the " .
+            "registered value.";
     }
 
     /**

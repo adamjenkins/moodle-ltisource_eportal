@@ -58,8 +58,11 @@ final class roster_exporter {
      * @param bool $createmissing assign a UUID to users who lack one instead of skipping them
      */
     public function __construct(
+        /** @var string the 文科省学校コード of the file */
         private readonly string $schoolcode,
+        /** @var bool write e-mail addresses */
         private readonly bool $includeemail = false,
+        /** @var bool assign a UUID to users who lack one instead of skipping them */
         private readonly bool $createmissing = false,
     ) {
         if (!org::is_valid_school_code($schoolcode)) {
@@ -79,8 +82,10 @@ final class roster_exporter {
                   JOIN {user_info_field} f ON f.id = d.fieldid
                   JOIN {user} u ON u.id = d.userid AND u.deleted = 0
                  WHERE f.shortname = :shortname";
-        $codes = array_filter($DB->get_fieldset_sql($sql, ['shortname' => user_profile::FIELD_SCHOOLCODE]),
-            fn($code) => org::is_valid_school_code((string) $code));
+        $codes = array_filter(
+            $DB->get_fieldset_sql($sql, ['shortname' => user_profile::FIELD_SCHOOLCODE]),
+            fn($code) => org::is_valid_school_code((string) $code)
+        );
         $codes = array_values(array_unique(array_map('strval', $codes)));
         sort($codes);
         return $codes;

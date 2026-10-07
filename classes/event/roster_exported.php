@@ -50,8 +50,8 @@ class roster_exported extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '{$this->userid}' exported the UUID roster of school code '" . s($this->other['schoolcode'] ?? '') .
-            "' (" . (int) ($this->other['count'] ?? 0) . " users).";
+        return "The user with id '{$this->userid}' exported the UUID roster of school code '" .
+            s($this->other['schoolcode'] ?? '') . "' (" . (int) ($this->other['count'] ?? 0) . " users).";
     }
 
     /**

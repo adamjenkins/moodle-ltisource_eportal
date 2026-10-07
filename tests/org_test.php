@@ -58,8 +58,10 @@ final class org_test extends \advanced_testcase {
         $f1 = 'F1132' . '1000001';
         $this->assertSame('warning:schoolcodetype', org::school_code_warning($f1 . org::school_code_check_digit($f1)));
 
-        foreach (['warning:schoolcodecheckdigit', 'warning:schoolcodenocheckdigit', 'warning:schoolcodeformat',
-                'warning:schoolcodetype'] as $key) {
+        foreach (
+            ['warning:schoolcodecheckdigit', 'warning:schoolcodenocheckdigit', 'warning:schoolcodeformat',
+                'warning:schoolcodetype'] as $key
+        ) {
             $this->assertTrue(get_string_manager()->string_exists($key, 'ltisource_eportal'), $key);
         }
     }
@@ -99,8 +101,10 @@ final class org_test extends \advanced_testcase {
         $this->resetAfterTest();
         $category = $this->getDataGenerator()->create_category();
 
-        foreach ([['schoolcode' => 'X1'], ['municipalitycode' => '12'], ['prefecturecode' => '123'],
-                ['boardcode' => '12345'], ['unknown' => 'x']] as $codes) {
+        foreach (
+            [['schoolcode' => 'X1'], ['municipalitycode' => '12'], ['prefecturecode' => '123'],
+                ['boardcode' => '12345'], ['unknown' => 'x']] as $codes
+        ) {
             try {
                 org::set_for_category((int) $category->id, $codes, 'manual');
                 $this->fail('invalid_parameter_exception expected for ' . json_encode($codes));

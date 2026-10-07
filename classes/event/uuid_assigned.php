@@ -50,7 +50,8 @@ class uuid_assigned extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '{$this->userid}' assigned a UUID (source '" . s($this->other['source'] ?? '') . "') to the user with id '{$this->relateduserid}'.";
+        return "The user with id '{$this->userid}' assigned a UUID (source '" . s($this->other['source'] ?? '') .
+            "') to the user with id '{$this->relateduserid}'.";
     }
 
     /**

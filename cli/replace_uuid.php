@@ -66,8 +66,10 @@ Example:
 
 EOT;
 
-if ($options['help'] || $options['uuid'] === '' || trim((string) $options['reason']) === ''
-        || (!$options['userid'] && $options['username'] === '')) {
+if (
+    $options['help'] || $options['uuid'] === '' || trim((string) $options['reason']) === ''
+        || (!$options['userid'] && $options['username'] === '')
+) {
     echo $help;
     exit($options['help'] ? 0 : 1);
 }

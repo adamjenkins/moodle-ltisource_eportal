@@ -41,7 +41,6 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
-
     /**
      * Describe the stored and exported data.
      *
@@ -93,12 +92,16 @@ class provider implements
         global $DB;
         $contextlist = new contextlist();
 
-        if ($DB->record_exists('ltisource_eportal_uuid', ['userid' => $userid])
-                || $DB->record_exists('ltisource_eportal_uuid_log', ['userid' => $userid])) {
+        if (
+            $DB->record_exists('ltisource_eportal_uuid', ['userid' => $userid])
+                || $DB->record_exists('ltisource_eportal_uuid_log', ['userid' => $userid])
+        ) {
             $contextlist->add_user_context($userid);
         }
-        if ($DB->record_exists('ltisource_eportal_uuid_log', ['actorid' => $userid])
-                || $DB->record_exists('ltisource_eportal_tool', ['usermodified' => $userid])) {
+        if (
+            $DB->record_exists('ltisource_eportal_uuid_log', ['actorid' => $userid])
+                || $DB->record_exists('ltisource_eportal_tool', ['usermodified' => $userid])
+        ) {
             $contextlist->add_system_context();
         }
         $sql = "SELECT ctx.id
@@ -122,14 +125,22 @@ class provider implements
             $userlist->add_from_sql('userid', 'SELECT userid FROM {ltisource_eportal_uuid} WHERE userid = :userid', $params);
             $userlist->add_from_sql('userid', 'SELECT userid FROM {ltisource_eportal_uuid_log} WHERE userid = :userid', $params);
         } else if ($context instanceof \context_system) {
-            $userlist->add_from_sql('actorid',
-                'SELECT actorid FROM {ltisource_eportal_uuid_log} WHERE actorid IS NOT NULL', []);
-            $userlist->add_from_sql('usermodified',
-                'SELECT usermodified FROM {ltisource_eportal_tool} WHERE usermodified > 0', []);
+            $userlist->add_from_sql(
+                'actorid',
+                'SELECT actorid FROM {ltisource_eportal_uuid_log} WHERE actorid IS NOT NULL',
+                []
+            );
+            $userlist->add_from_sql(
+                'usermodified',
+                'SELECT usermodified FROM {ltisource_eportal_tool} WHERE usermodified > 0',
+                []
+            );
         } else if ($context instanceof \context_coursecat) {
-            $userlist->add_from_sql('usermodified',
+            $userlist->add_from_sql(
+                'usermodified',
                 'SELECT usermodified FROM {ltisource_eportal_org} WHERE categoryid = :categoryid AND usermodified > 0',
-                ['categoryid' => $context->instanceid]);
+                ['categoryid' => $context->instanceid]
+            );
         }
     }
 
@@ -179,11 +190,15 @@ class provider implements
                         'timemodified' => transform::datetime($tool->timemodified),
                     ];
                 }
-                writer::with_context($context)->export_data($subcontext,
-                    (object) ['uuidactions' => $actions, 'toolpolicies' => $tools]);
+                writer::with_context($context)->export_data(
+                    $subcontext,
+                    (object) ['uuidactions' => $actions, 'toolpolicies' => $tools]
+                );
             } else if ($context instanceof \context_coursecat) {
-                $row = $DB->get_record('ltisource_eportal_org',
-                    ['categoryid' => $context->instanceid, 'usermodified' => $userid]);
+                $row = $DB->get_record(
+                    'ltisource_eportal_org',
+                    ['categoryid' => $context->instanceid, 'usermodified' => $userid]
+                );
                 if ($row) {
                     writer::with_context($context)->export_data($subcontext, (object) [
                         'organisationcodesmodified' => transform::datetime($row->timemodified),
@@ -258,8 +273,13 @@ class provider implements
             $DB->set_field_select('ltisource_eportal_tool', 'usermodified', 0, "usermodified $insql", $params);
         } else if ($context instanceof \context_coursecat) {
             $params['categoryid'] = $context->instanceid;
-            $DB->set_field_select('ltisource_eportal_org', 'usermodified', 0,
-                "categoryid = :categoryid AND usermodified $insql", $params);
+            $DB->set_field_select(
+                'ltisource_eportal_org',
+                'usermodified',
+                0,
+                "categoryid = :categoryid AND usermodified $insql",
+                $params
+            );
         }
     }
 

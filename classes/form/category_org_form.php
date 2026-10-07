@@ -54,8 +54,12 @@ class category_org_form extends \moodleform {
             'boardcode' => 6,
         ];
         foreach ($fields as $field => $length) {
-            $mform->addElement('text', $field, get_string('org:' . $field, 'ltisource_eportal'),
-                ['size' => $length + 2, 'maxlength' => $length]);
+            $mform->addElement(
+                'text',
+                $field,
+                get_string('org:' . $field, 'ltisource_eportal'),
+                ['size' => $length + 2, 'maxlength' => $length]
+            );
             $mform->setType($field, PARAM_ALPHANUM);
             $mform->addHelpButton($field, 'org:' . $field, 'ltisource_eportal');
         }

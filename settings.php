@@ -31,9 +31,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-/** @var admin_settingpage $settings */
-/** @var admin_root $ADMIN */
-/** @var string $parentnodename */
+// Provided by the including admin tree code: $settings (admin_settingpage), $ADMIN (admin_root)
+// and $parentnodename (string).
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_heading(

@@ -60,15 +60,19 @@ if ($form->is_cancelled()) {
 } else if ($data = $form->get_data()) {
     $codes = [];
     foreach (org::CODES as $code) {
-        // '' clears a code; every field is on the form, so none is left unchanged.
+        // An empty value clears a code; every field is on the form, so none is left unchanged.
         $codes[$code] = trim((string) ($data->$code ?? ''));
     }
     $codes['schoolcode'] = strtoupper($codes['schoolcode']);
     org::set_for_category($id, $codes, 'manual');
 
     if ($codes['schoolcode'] !== '' && ($warning = org::school_code_warning($codes['schoolcode'])) !== null) {
-        redirect($url, get_string('orgsavedwithwarning', 'ltisource_eportal', get_string($warning, 'ltisource_eportal')),
-            null, \core\output\notification::NOTIFY_WARNING);
+        redirect(
+            $url,
+            get_string('orgsavedwithwarning', 'ltisource_eportal', get_string($warning, 'ltisource_eportal')),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
     }
     redirect($url, get_string('orgsaved', 'ltisource_eportal'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
@@ -93,9 +97,15 @@ foreach (['schoolcode', 'municipalitycode', 'prefecturecode', 'boardcode'] as $c
 echo html_writer::table($table);
 if ($effective->categoryid !== null && $effective->categoryid !== $id) {
     $source = $DB->get_field('course_categories', 'name', ['id' => $effective->categoryid]);
-    echo html_writer::tag('p', get_string('inheritedfrom', 'ltisource_eportal',
-        format_string((string) $source, true, ['context' => context_coursecat::instance($effective->categoryid)])),
-        ['class' => 'small text-body-secondary']);
+    echo html_writer::tag(
+        'p',
+        get_string(
+            'inheritedfrom',
+            'ltisource_eportal',
+            format_string((string) $source, true, ['context' => context_coursecat::instance($effective->categoryid)])
+        ),
+        ['class' => 'small text-body-secondary']
+    );
 }
 
 $form->display();

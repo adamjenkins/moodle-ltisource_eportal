@@ -77,8 +77,11 @@ final class deployment_test extends \advanced_testcase {
             user_profile::FIELD_ORGCODE => '131016',
             user_profile::FIELD_SCHOOLCODE => 'C113210000010',
         ]);
-        $this->assertSame('B_131016', deployment::get_deployment_id((int) $board->id, $this->context),
-            'Board staff use their municipality code even when they also have a school code');
+        $this->assertSame(
+            'B_131016',
+            deployment::get_deployment_id((int) $board->id, $this->context),
+            'Board staff use their municipality code even when they also have a school code'
+        );
     }
 
     /**

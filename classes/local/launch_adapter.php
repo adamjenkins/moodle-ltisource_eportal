@@ -97,8 +97,10 @@ final class launch_adapter {
         }
 
         // Submission review launches: for_user carries the reviewed user's id.
-        if ($policy->subjectmode === tool_policy::SUBJECT_UUID && !empty($requestparams['for_user_id'])
-                && ctype_digit((string) $requestparams['for_user_id'])) {
+        if (
+            $policy->subjectmode === tool_policy::SUBJECT_UUID && !empty($requestparams['for_user_id'])
+                && ctype_digit((string) $requestparams['for_user_id'])
+        ) {
             $params['for_user_id'] = identity::get_or_create_uuid((int) $requestparams['for_user_id']);
         }
 

@@ -36,11 +36,17 @@ final class org_codes {
      * @param int|null $categoryid the category that supplied the row; null = site default only
      */
     public function __construct(
+        /** @var string|null 文科省学校コード */
         public readonly ?string $schoolcode,
+        /** @var string|null 全国地方公共団体コード */
         public readonly ?string $municipalitycode,
+        /** @var string|null 都道府県コード */
         public readonly ?string $prefecturecode,
+        /** @var string|null 文科省 教育委員会コード */
         public readonly ?string $boardcode,
+        /** @var string|null school name */
         public readonly ?string $name,
+        /** @var int|null the category that supplied the row; null = site default only */
         public readonly ?int $categoryid,
     ) {
     }

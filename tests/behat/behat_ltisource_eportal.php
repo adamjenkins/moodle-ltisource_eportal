@@ -47,7 +47,7 @@ class behat_ltisource_eportal extends behat_base {
     /**
      * Start a Deep Linking request to a tool type in a course and wait for the test tool's claim page.
      *
-     * @Given /^I start a deep linking request to the "(?P<tool_string>(?:[^"]|\\")*)" tool in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Given /^I start a deep linking request to the "(?P<tool>(?:[^"]|\\")*)" tool in course "(?P<course_string>(?:[^"]|\\")*)"$/
      * @param string $toolname lti_types.name
      * @param string $shortname course short name
      */

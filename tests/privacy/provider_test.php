@@ -41,8 +41,8 @@ final class provider_test extends provider_testcase {
     private \stdClass $subject;
     /** @var \stdClass Administrator-like actor. */
     private \stdClass $actor;
-    /** @var \stdClass A category whose codes the actor changed. */
-    private \stdClass $category;
+    /** @var \core_course_category A category whose codes the actor changed. */
+    private \core_course_category $category;
     /** @var int A tool type whose policy the actor changed. */
     private int $typeid;
 
@@ -75,8 +75,10 @@ final class provider_test extends provider_testcase {
     public function test_get_metadata(): void {
         $items = provider::get_metadata(new collection('ltisource_eportal'))->get_collection();
         $names = array_map(fn($item) => $item->get_name(), $items);
-        foreach (['ltisource_eportal_uuid', 'ltisource_eportal_uuid_log', 'ltisource_eportal_org', 'ltisource_eportal_tool',
-                'core_user', 'lti_tools'] as $name) {
+        foreach (
+            ['ltisource_eportal_uuid', 'ltisource_eportal_uuid_log', 'ltisource_eportal_org', 'ltisource_eportal_tool',
+                'core_user', 'lti_tools'] as $name
+        ) {
             $this->assertContains($name, $names);
         }
     }
@@ -108,8 +110,11 @@ final class provider_test extends provider_testcase {
         $data = writer::with_context($system)->get_data([get_string('pluginname', 'ltisource_eportal')]);
         $this->assertCount(1, $data->uuidactions);
         $this->assertCount(1, $data->toolpolicies);
-        $this->assertStringNotContainsString((string) identity::get_uuid((int) $this->subject->id), json_encode($data),
-            'The actor export does not contain another user\'s UUID');
+        $this->assertStringNotContainsString(
+            (string) identity::get_uuid((int) $this->subject->id),
+            json_encode($data),
+            'The actor export does not contain another user\'s UUID'
+        );
     }
 
     /**
