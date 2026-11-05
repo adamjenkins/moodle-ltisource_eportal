@@ -185,7 +185,9 @@ final class before_launch_test extends \advanced_testcase {
      * Deep Linking request: the stub instance is resolved by URL; the teacher is an instructor.
      */
     public function test_deep_linking_request(): void {
-        global $PAGE;
+        global $DB, $PAGE;
+        // Deep Linking finds the tool by URL; the mod_lti generator leaves tooldomain empty, lti_add_type() sets it.
+        $DB->set_field('lti_types', 'tooldomain', 'tool.example', ['id' => $this->typeid]);
         tool_policy::save_for_lti_type($this->typeid, new tool_policy(true, tool_policy::SUBJECT_UUID, false, false, false));
         $this->setUser($this->teacher);
         $PAGE->set_course($this->course);
