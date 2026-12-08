@@ -60,8 +60,12 @@ final class access_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setUser($this->getDataGenerator()->create_user());
         $this->expectException(\required_capability_exception::class);
-        page::setup_system_page('ltisource_eportal_tools', 'ltisource/eportal:managetools',
-            new \moodle_url('/mod/lti/source/eportal/index.php'), 'x');
+        page::setup_system_page(
+            'ltisource_eportal_tools',
+            'ltisource/eportal:managetools',
+            new \moodle_url('/mod/lti/source/eportal/index.php'),
+            'x'
+        );
     }
 
     /**
@@ -71,7 +75,11 @@ final class access_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setUser($this->getDataGenerator()->create_user());
         $this->expectException(\required_capability_exception::class);
-        page::setup_system_page('ltisource_eportal_export', 'ltisource/eportal:exportroster',
-            new \moodle_url('/mod/lti/source/eportal/export.php'), 'x');
+        page::setup_system_page(
+            'ltisource_eportal_export',
+            'ltisource/eportal:exportroster',
+            new \moodle_url('/mod/lti/source/eportal/export.php'),
+            'x'
+        );
     }
 }

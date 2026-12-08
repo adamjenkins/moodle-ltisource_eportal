@@ -158,6 +158,9 @@ final class observer_test extends \advanced_testcase {
 
         $this->assertFalse($DB->record_exists('ltisource_eportal_org', ['categoryid' => $board->id]));
         $this->assertFalse($DB->record_exists('ltisource_eportal_org', ['categoryid' => $school->id]));
-        $this->assertTrue($DB->record_exists('ltisource_eportal_org', ['categoryid' => $other->id]), 'Other categories keep theirs');
+        $this->assertTrue(
+            $DB->record_exists('ltisource_eportal_org', ['categoryid' => $other->id]),
+            'Other categories keep theirs'
+        );
     }
 }
