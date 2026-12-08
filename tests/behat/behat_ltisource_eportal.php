@@ -141,6 +141,16 @@ class behat_ltisource_eportal extends behat_base {
     }
 
     /**
+     * Open the UUID roster export page.
+     *
+     * @Given /^I am on the eportal roster export page$/
+     */
+    public function i_am_on_the_roster_export_page(): void {
+        $url = new moodle_url('/mod/lti/source/eportal/export.php');
+        $this->getSession()->visit($this->locate_path($url->out_as_local_url(false)));
+    }
+
+    /**
      * Wait until the test tool shows its claim table.
      *
      * @return void

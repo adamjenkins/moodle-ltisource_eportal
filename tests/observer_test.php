@@ -138,4 +138,26 @@ final class observer_test extends \advanced_testcase {
             ['userid' => $user->id, 'action' => 'delete', 'uuid' => $uuid]
         ));
     }
+
+    /**
+     * Deleting a course category deletes its organisation codes, including those of its
+     * subcategories, so that no school code outlives its category.
+     */
+    public function test_category_deleted_removes_org_codes(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $board = $this->getDataGenerator()->create_category(['name' => 'Board']);
+        $school = $this->getDataGenerator()->create_category(['name' => 'School', 'parent' => $board->id]);
+        $other = $this->getDataGenerator()->create_category(['name' => 'Other school']);
+        org::set_for_category((int) $board->id, ['municipalitycode' => '141003'], 'manual');
+        org::set_for_category((int) $school->id, ['schoolcode' => 'B148210000013'], 'manual');
+        org::set_for_category((int) $other->id, ['schoolcode' => 'C113210000010'], 'manual');
+
+        \core_course_category::get($board->id)->delete_full(false);
+
+        $this->assertFalse($DB->record_exists('ltisource_eportal_org', ['categoryid' => $board->id]));
+        $this->assertFalse($DB->record_exists('ltisource_eportal_org', ['categoryid' => $school->id]));
+        $this->assertTrue($DB->record_exists('ltisource_eportal_org', ['categoryid' => $other->id]), 'Other categories keep theirs');
+    }
 }

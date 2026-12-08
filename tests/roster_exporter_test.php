@@ -19,7 +19,7 @@ namespace ltisource_eportal;
 use ltisource_eportal\local\roster_exporter;
 
 /**
- * Tests for the UUID roster CSV (V6 Ⅱ-1.2.1; SPEC ID-5, ID-6).
+ * Tests for the UUID roster CSV (V6 Ⅱ-1.2.1, p.46-47).
  *
  * @package    ltisource_eportal
  * @category   test
@@ -113,6 +113,7 @@ final class roster_exporter_test extends \advanced_testcase {
      */
     public function test_options(): void {
         $this->resetAfterTest();
+        $this->setAdminUser();
         $users = $this->create_users();
 
         $csv = (new roster_exporter('B148210000013', true))->to_csv();
@@ -123,6 +124,108 @@ final class roster_exporter_test extends \advanced_testcase {
         $this->assertCount(3, $rows);
         $this->assertSame(0, $exporter->get_skipped());
         $this->assertTrue(identity::is_valid_uuid((string) identity::get_uuid((int) $users['nouuid']->id), true));
+    }
+
+    /**
+     * A value starting with = + - @ or a tab is written with a leading apostrophe, so that a
+     * spreadsheet opening the roster does not run it as a formula.
+     */
+    public function test_csv_line_neutralises_formulas(): void {
+        $line = roster_exporter::csv_line([
+            '=HYPERLINK("https://evil.example","x")',
+            '+1+1',
+            '-2+3',
+            '@SUM(A1)',
+            "\tTAB",
+            'plain',
+            'a=b',
+            '',
+            'NULL',
+        ]);
+        $this->assertSame(
+            '"\'=HYPERLINK(""https://evil.example"",""x"")","\'+1+1","\'-2+3","\'@SUM(A1)","\'' . "\t" . 'TAB",'
+                . '"plain","a=b","","NULL"',
+            $line
+        );
+    }
+
+    /**
+     * A display name a user can edit cannot smuggle a formula into the roster file.
+     */
+    public function test_csv_neutralises_formula_in_display_name(): void {
+        $this->resetAfterTest();
+        /** @var \ltisource_eportal_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('ltisource_eportal');
+        $gen->create_eportal_user([
+            user_profile::FIELD_SCHOOLCODE => 'B148210000013',
+            user_profile::FIELD_ROLE => 'student',
+            user_profile::FIELD_PREFERREDFAMILY => '=cmd|\' /C calc\'!A0',
+            user_profile::FIELD_PREFERREDGIVEN => 'Taro',
+        ]);
+
+        $csv = (new roster_exporter('B148210000013'))->to_csv();
+
+        $this->assertStringContainsString(',"\'=cmd|\' /C calc\'!A0",', $csv);
+        $this->assertStringNotContainsString(',"=cmd', $csv);
+    }
+
+    /**
+     * Assigning UUIDs while exporting writes national identifiers: it needs
+     * ltisource/eportal:manageuuid, not only the read capability exportroster.
+     */
+    public function test_createmissing_requires_manageuuid(): void {
+        $this->resetAfterTest();
+        $users = $this->create_users();
+        $manager = $this->getDataGenerator()->create_user();
+        role_assign($this->get_manager_roleid(), $manager->id, \context_system::instance());
+        $this->setUser($manager);
+        $this->assertTrue(has_capability('ltisource/eportal:exportroster', \context_system::instance()));
+        $this->assertFalse(has_capability('ltisource/eportal:manageuuid', \context_system::instance()));
+
+        $refused = false;
+        try {
+            (new roster_exporter('B148210000013', false, true))->get_rows();
+        } catch (\required_capability_exception $e) {
+            $refused = true;
+        }
+        $this->assertTrue($refused, 'A user without manageuuid must not assign UUIDs through the export');
+        $this->assertNull(identity::get_uuid((int) $users['nouuid']->id), 'No UUID was assigned');
+
+        // Without createmissing the same user exports as before.
+        $this->assertCount(2, (new roster_exporter('B148210000013'))->get_rows());
+    }
+
+    /**
+     * The id of the manager role.
+     *
+     * @return int
+     */
+    private function get_manager_roleid(): int {
+        global $DB;
+        return (int) $DB->get_field('role', 'id', ['shortname' => 'manager'], MUST_EXIST);
+    }
+
+    /**
+     * Suspended users (for example students who left, suspended by the roster import) are left
+     * out by default and included only on request.
+     */
+    public function test_suspended_users(): void {
+        $this->resetAfterTest();
+        $users = $this->create_users();
+        /** @var \ltisource_eportal_generator $gen */
+        $gen = $this->getDataGenerator()->get_plugin_generator('ltisource_eportal');
+        $suspended = $gen->create_eportal_user([
+            'suspended' => 1,
+            user_profile::FIELD_SCHOOLCODE => 'B148210000013',
+            user_profile::FIELD_ROLE => 'student',
+        ]);
+
+        $csv = (new roster_exporter('B148210000013'))->to_csv();
+        $this->assertStringNotContainsString($suspended->uuid, $csv, 'Suspended users are left out by default');
+        $this->assertStringContainsString($users['student']->uuid, $csv);
+
+        $csv = (new roster_exporter('B148210000013', false, false, true))->to_csv();
+        $this->assertStringContainsString($suspended->uuid, $csv, 'Included when asked for');
     }
 
     /**

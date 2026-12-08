@@ -28,7 +28,7 @@ namespace ltisource_eportal;
 #[\PHPUnit\Framework\Attributes\CoversClass(org_codes::class)]
 final class org_test extends \advanced_testcase {
     /**
-     * School code format, check digit and school-type warnings (SPEC C-3, C-4, E-4).
+     * School code format, check digit and school-type warnings (V6 p.50, p.143).
      *
      * Expected check digits computed by hand with the MEXT algorithm (別添1 別紙):
      * B148210000013 → 0,2,1,4,8,2,1,0,0,0,0,0,1 × 1,2,1,2… = 0+4+1+8+8+4+1+0+0+0+0+0+1 = 27 → 3.
@@ -158,5 +158,29 @@ final class org_test extends \advanced_testcase {
 
         // System context: site defaults only.
         $this->assertSame('C113210000010', org::resolve_for_context(\context_system::instance())->schoolcode);
+    }
+
+    /**
+     * A site default that is not a valid code (prefecture number 00, or school type A3, which is
+     * not a 学校種) is never used in a deployment_id. Such values passed the old settings check.
+     */
+    public function test_invalid_site_default_is_ignored(): void {
+        $this->resetAfterTest();
+        $system = \context_system::instance();
+
+        set_config('defaultschoolcode', 'B100210000013', 'ltisource_eportal');
+        $this->assertNull(org::resolve_for_context($system)->schoolcode, 'Prefecture number 00 is refused');
+
+        set_config('defaultschoolcode', 'A348210000013', 'ltisource_eportal');
+        $this->assertNull(org::resolve_for_context($system)->schoolcode, 'School type A3 is refused');
+
+        set_config('defaultprefecturecode', '1', 'ltisource_eportal');
+        $this->assertNull(org::resolve_for_context($system)->prefecturecode);
+
+        set_config('defaultschoolcode', 'B148210000013', 'ltisource_eportal');
+        set_config('defaultprefecturecode', '14', 'ltisource_eportal');
+        $codes = org::resolve_for_context($system);
+        $this->assertSame('B148210000013', $codes->schoolcode);
+        $this->assertSame('14', $codes->prefecturecode);
     }
 }
