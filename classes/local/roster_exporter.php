@@ -21,7 +21,7 @@ use ltisource_eportal\org;
 use ltisource_eportal\user_profile;
 
 /**
- * The 名簿情報 CSV of 標準モデル Ver. 6.00 Ⅱ-1.2.1 (V6 p.46-47; SPEC ID-2, ID-5, ID-6, ID-7).
+ * The 名簿情報 CSV of 標準モデル Ver. 6.00 Ⅱ-1.2.1 (V6 p.42, p.46-47, p.79).
  *
  * - UTF-8 without BOM; every value in double quotes; CRLF line ends.
  * - Header with the column names exactly as printed in V6 (user_master_Identifier, shusseki_no …).
@@ -29,9 +29,15 @@ use ltisource_eportal\user_profile;
  * - "NULL" where V6 says so: display names the portal does not hold, grades of teachers,
  *   class_title when the user has no main class.
  *
- * Users are those whose eportalschoolcode profile value equals the school code. Users without a
- * UUID are skipped unless $createmissing is set (then a v4 UUID is assigned and logged).
- * E-mail addresses are written only when $includeemail is set (privacy by default).
+ * Users are those whose eportalschoolcode profile value equals the school code. Suspended users
+ * are left out unless $includesuspended is set. Users without a UUID are skipped unless
+ * $createmissing is set (then a v4 UUID is assigned and logged; this writes national identifiers,
+ * so it needs ltisource/eportal:manageuuid in the system context). E-mail addresses are written
+ * only when $includeemail is set (privacy by default).
+ *
+ * A value that starts with = + - @, a tab or a carriage return gets a leading apostrophe, so that a
+ * spreadsheet opening the file does not run it as a formula. UUIDs, codes, numbers and "NULL"
+ * never start with these characters.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -56,6 +62,10 @@ final class roster_exporter {
      * @param string $schoolcode the 文科省学校コード of the file
      * @param bool $includeemail write e-mail addresses
      * @param bool $createmissing assign a UUID to users who lack one instead of skipping them
+     *        (requires ltisource/eportal:manageuuid)
+     * @param bool $includesuspended include suspended users
+     * @throws \invalid_parameter_exception for an invalid school code
+     * @throws \required_capability_exception when $createmissing is set without manageuuid
      */
     public function __construct(
         /** @var string the 文科省学校コード of the file */
@@ -64,9 +74,14 @@ final class roster_exporter {
         private readonly bool $includeemail = false,
         /** @var bool assign a UUID to users who lack one instead of skipping them */
         private readonly bool $createmissing = false,
+        /** @var bool include suspended users */
+        private readonly bool $includesuspended = false,
     ) {
         if (!org::is_valid_school_code($schoolcode)) {
             throw new \invalid_parameter_exception('Invalid school code');
+        }
+        if ($createmissing) {
+            require_capability('ltisource/eportal:manageuuid', \context_system::instance());
         }
     }
 
@@ -101,11 +116,12 @@ final class roster_exporter {
 
         $this->skipped = 0;
         $datacompare = $DB->sql_compare_text('d.data', 13);
+        $suspended = $this->includesuspended ? '' : 'AND u.suspended = 0';
         $sql = "SELECT u.id, u.email
                   FROM {user} u
                   JOIN {user_info_data} d ON d.userid = u.id
                   JOIN {user_info_field} f ON f.id = d.fieldid AND f.shortname = :shortname
-                 WHERE u.deleted = 0 AND {$datacompare} = :schoolcode
+                 WHERE u.deleted = 0 {$suspended} AND {$datacompare} = :schoolcode
               ORDER BY u.id ASC";
         $params = ['shortname' => user_profile::FIELD_SCHOOLCODE, 'schoolcode' => $this->schoolcode];
         $users = $DB->get_records_sql($sql, $params);
@@ -177,14 +193,22 @@ final class roster_exporter {
     }
 
     /**
-     * One CSV line with every value quoted and quotes doubled (RFC 4180).
+     * One CSV line with every value quoted and quotes doubled (RFC 4180). A value starting with
+     * = + - @, a tab or a carriage return gets a leading apostrophe (CSV formula injection), and
+     * line breaks inside a value become spaces.
      *
      * @param array $values
      * @return string
      */
     public static function csv_line(array $values): string {
         return implode(',', array_map(
-            fn($value) => '"' . str_replace('"', '""', str_replace(["\r", "\n"], ' ', (string) $value)) . '"',
+            function ($value): string {
+                $value = (string) $value;
+                if ($value !== '' && strpos("=+-@\t\r", $value[0]) !== false) {
+                    $value = "'" . $value;
+                }
+                return '"' . str_replace('"', '""', str_replace(["\r", "\n"], ' ', $value)) . '"';
+            },
             $values
         ));
     }

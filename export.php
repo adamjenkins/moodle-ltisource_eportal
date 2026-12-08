@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Download the UUID roster CSV of one school (V6 Ⅱ-1.2.1; SPEC ID-2, ID-5, ID-6, ID-7).
+ * Download the UUID roster CSV of one school (V6 Ⅱ-1.2.1, p.46-47).
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -38,13 +38,20 @@ require_login(null, false);
 );
 
 $codes = roster_exporter::get_school_codes();
-$form = new export_form($url, ['schoolcodes' => $codes]);
+// Assigning missing UUIDs writes national identifiers: only for holders of manageuuid.
+$cancreatemissing = has_capability('ltisource/eportal:manageuuid', context_system::instance());
+$form = new export_form($url, ['schoolcodes' => $codes, 'cancreatemissing' => $cancreatemissing]);
 
 if ($codes && ($data = $form->get_data())) {
     if (!in_array($data->schoolcode, $codes, true)) {
         throw new moodle_exception('error:invalidcode_schoolcode', 'ltisource_eportal', $url);
     }
-    $exporter = new roster_exporter($data->schoolcode, !empty($data->includeemail), !empty($data->createmissing));
+    $exporter = new roster_exporter(
+        $data->schoolcode,
+        !empty($data->includeemail),
+        $cancreatemissing && !empty($data->createmissing),
+        !empty($data->includesuspended)
+    );
     $rows = $exporter->get_rows();
     $csv = $exporter->to_csv($rows);
 

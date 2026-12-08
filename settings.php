@@ -22,7 +22,7 @@
  * loaded inside `if ($hassiteconfig)` (admin/settings/plugins.php:61). So the external pages
  * registered here are navigation for administrators only; index.php and export.php check their
  * own capabilities and work without the admin tree for managers who hold
- * ltisource/eportal:managetools or :exportroster (lessons-moodle "Capabilities/session").
+ * ltisource/eportal:managetools or :exportroster.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -46,13 +46,11 @@ if ($ADMIN->fulltree) {
         new lang_string('settings:orgheading', 'ltisource_eportal'),
         new lang_string('settings:orgheading_desc', 'ltisource_eportal')
     ));
-    $settings->add(new admin_setting_configtext(
+    $settings->add(new \ltisource_eportal\admin\setting_schoolcode(
         'ltisource_eportal/defaultschoolcode',
         new lang_string('defaultschoolcode', 'ltisource_eportal'),
         new lang_string('defaultschoolcode_desc', 'ltisource_eportal'),
-        '',
-        '/^([A-H][0-9][0-9]{2}[1-3][1-9][0-9]{6}[0-9]?)?$/',
-        15
+        ''
     ));
     $settings->add(new admin_setting_configtext(
         'ltisource_eportal/defaultmunicipalitycode',

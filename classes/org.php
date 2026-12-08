@@ -17,9 +17,9 @@
 namespace ltisource_eportal;
 
 /**
- * Organisation codes per course category, with site defaults (RELATIONS.md §1.3, §1.4).
+ * Organisation codes per course category, with site defaults.
  *
- * Owner decision 7: one course category per school. Resolution walks from the context's
+ * One course category per school. Resolution walks from the context's
  * category to the top; the nearest row with a non-null value for a code wins, then the site
  * default, then null.
  *
@@ -36,10 +36,10 @@ final class org {
     /** @var string[] Writable code columns. */
     public const CODES = ['schoolcode', 'municipalitycode', 'prefecturecode', 'boardcode', 'name'];
 
-    /** @var string[] 学校種 codes of the 文科省学校コード (SPEC C-3). */
+    /** @var string[] 学校種 codes of the 文科省学校コード (文部科学省「学校コードの取り扱いについて」, 2020-12-22, §1). */
     public const SCHOOL_TYPES = ['A1', 'A2', 'B1', 'C1', 'C2', 'D1', 'D2', 'E1', 'F1', 'F2', 'G1', 'H1', 'H2'];
 
-    /** @var string[] 学校種 codes allowed in an S_ deployment_id: 一条校 小・中・義務・高・中等・特支 (SPEC C-4). */
+    /** @var string[] 学校種 codes allowed in an S_ deployment_id: 一条校 小・中・義務・高・中等・特支 (V6 p.50 E). */
     public const DEPLOYMENT_SCHOOL_TYPES = ['B1', 'C1', 'C2', 'D1', 'D2', 'E1'];
 
     /** @var string[] Sources of a row. */
@@ -84,8 +84,9 @@ final class org {
         ];
         foreach ($defaults as $code => $setting) {
             if ($values[$code] === null) {
+                // A default that is not a valid code (e.g. set in config.php) is never used.
                 $default = trim((string) get_config('ltisource_eportal', $setting));
-                $values[$code] = $default === '' ? null : $default;
+                $values[$code] = ($default === '' || !self::is_valid_code($code, $default)) ? null : $default;
             }
         }
 
@@ -197,11 +198,12 @@ final class org {
     public static function is_valid_code(string $code, string $value): bool {
         return match ($code) {
             'schoolcode' => self::is_valid_school_code($value),
-            // 5-digit 団体コード, or 6 digits with the check digit (DS 5.1 stores 6; SPEC C-5, V-1 OPEN).
+            // 5-digit 団体コード, or 6 digits with the check digit (教育データ標準 5.1 stores 6;
+            // V6 p.50 says only 「全国地方公共団体コード」).
             'municipalitycode' => (bool) preg_match('/^\d{5,6}$/', $value),
-            // 2-digit JIS X 0401 code or 6-digit 都道府県 団体コード (V-1 OPEN).
+            // 2-digit JIS X 0401 code or 6-digit 都道府県 団体コード (V6 p.50 does not say which).
             'prefecturecode' => (bool) preg_match('/^(\d{2}|\d{6})$/', $value),
-            // MEXT 文科省「教育委員会コード」, 6 digits (SPEC C-6).
+            // MEXT 文科省「教育委員会コード」, 6 digits (V6 p.89).
             'boardcode' => (bool) preg_match('/^\d{6}$/', $value),
             'name' => \core_text::strlen($value) <= 255,
             default => false,
@@ -210,7 +212,7 @@ final class org {
 
     /**
      * Is this a well-formed 文科省学校コード? 13 characters, or 12 without the check digit.
-     * The check digit is NOT enforced (SPEC E-4: the V6 sample itself fails it).
+     * The check digit is NOT enforced: the V6 sample S_C113210000010 (V6 p.143) itself fails it.
      *
      * @param string $code
      * @return bool
@@ -249,11 +251,11 @@ final class org {
 
     /**
      * The 検査数字 of a school code (文部科学省「学校コードにおける検査数字の計算方法について」,
-     * sources/mext-school-code/…_01.pdf 別添1 別紙): the letter becomes two digits (A=01 … H=08),
+     * 別添1 別紙 of 「学校コードの取り扱いについて」, 2020-12-22): the letter becomes two digits (A=01 … H=08),
      * digits are multiplied by 1 and 2 alternately from the left, two-digit products are replaced
      * by their digit sum, and the check digit is (10 - sum mod 10) mod 10.
      * The source says 「積が 10 を超える桁」; a product of exactly 10 (5 x 2) is treated as 1 + 0,
-     * as in the Luhn scheme and SPEC-NOTES C-3 ("products >= 10"). Neither MEXT worked example
+     * as in the Luhn scheme. Neither MEXT worked example
      * contains that case, so it is unconfirmed; the check digit is only ever a warning.
      *
      * @param string $first12 the first 12 characters of the code

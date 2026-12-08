@@ -17,10 +17,10 @@
 namespace ltisource_eportal;
 
 /**
- * Read-only value object: what a launch to a tool may disclose (RELATIONS.md §1.4, §2.4).
+ * Read-only value object: what a launch to a tool may disclose.
  *
- * The 学習eポータル profile is opt-in per mod_lti tool type; the site default is off (D-7),
- * because a UUID sub breaks Moodle's own AGS/NRPS for that tool.
+ * The 学習eポータル profile is opt-in per mod_lti tool type; the site default is off, because a
+ * UUID sub breaks Moodle's own AGS/NRPS for that tool.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -40,20 +40,20 @@ final class tool_policy {
      *
      * @param bool $enabled the 学習eポータル profile applies to launches
      * @param string $subjectmode SUBJECT_UUID or SUBJECT_MOODLE
-     * @param bool $sendname send display names (name/given_name/family_name) [GT-3]
-     * @param bool $sendgrade send custom grade [GT-4]
-     * @param bool $sendclassname send custom classname [GT-4]
+     * @param bool $sendname send display names (name/given_name/family_name, V6 p.78-79)
+     * @param bool $sendgrade send custom grade (V6 p.79)
+     * @param bool $sendclassname send custom classname (V6 p.79)
      */
     public function __construct(
         /** @var bool the 学習eポータル profile applies to launches */
         public readonly bool $enabled,
         /** @var string SUBJECT_UUID or SUBJECT_MOODLE */
         public readonly string $subjectmode,
-        /** @var bool send display names (name/given_name/family_name) [GT-3] */
+        /** @var bool send display names (name/given_name/family_name, V6 p.78-79) */
         public readonly bool $sendname,
-        /** @var bool send custom grade [GT-4] */
+        /** @var bool send custom grade (V6 p.79) */
         public readonly bool $sendgrade,
-        /** @var bool send custom classname [GT-4] */
+        /** @var bool send custom classname (V6 p.79) */
         public readonly bool $sendclassname,
     ) {
         if (!in_array($subjectmode, [self::SUBJECT_UUID, self::SUBJECT_MOODLE], true)) {
@@ -62,13 +62,26 @@ final class tool_policy {
     }
 
     /**
-     * The policy row for an lti_types.id, else the site default.
+     * The policy for an lti_types.id.
+     *
+     * - A type with its own policy row gets that row.
+     * - A site-level type (lti_types.course = SITEID, added by an administrator) without a row
+     *   follows the site default.
+     * - A course-level type (added by a teacher in a course) without a row is off: no administrator
+     *   has looked at it, so it never receives the UUID, names, grade or class by default.
+     * - A type that no longer exists is off, and a row left behind for it is deleted, so that a new
+     *   type that gets the same id cannot inherit the old policy.
      *
      * @param int $typeid
      * @return self
      */
     public static function for_lti_type(int $typeid): self {
         global $DB;
+        $course = $DB->get_field('lti_types', 'course', ['id' => $typeid]);
+        if ($course === false) {
+            $DB->delete_records(self::TABLE, ['typeid' => $typeid]);
+            return self::off();
+        }
         $row = $DB->get_record(self::TABLE, ['typeid' => $typeid]);
         if ($row) {
             return new self(
@@ -79,12 +92,43 @@ final class tool_policy {
                 sendclassname: (bool) $row->sendclassname,
             );
         }
+        if ((int) $course !== (int) SITEID) {
+            return self::off();
+        }
         return self::site_default();
     }
 
     /**
+     * The policy of a tool type that has none and may not follow the site default: everything off.
+     *
+     * @return self
+     */
+    public static function off(): self {
+        return new self(
+            enabled: false,
+            subjectmode: self::SUBJECT_UUID,
+            sendname: false,
+            sendgrade: false,
+            sendclassname: false,
+        );
+    }
+
+    /**
+     * Delete the policy rows of tool types that no longer exist. mod_lti fires no event when a
+     * type is deleted (lti_delete_type() in mod/lti/locallib.php), so the tool policies page calls
+     * this, and for_lti_type() deletes such a row when it meets one.
+     *
+     * @return void
+     */
+    public static function prune_orphans(): void {
+        global $DB;
+        $DB->delete_records_select(self::TABLE, 'typeid NOT IN (SELECT id FROM {lti_types})');
+    }
+
+    /**
      * The site default policy (settings defaultenabled, defaultsendname, defaultsendgrade,
-     * defaultsendclassname; all off unless an administrator changes them).
+     * defaultsendclassname; all off unless an administrator changes them). It applies only to
+     * site-level tool types without a policy row of their own (see for_lti_type()).
      *
      * @return self
      */
@@ -156,7 +200,8 @@ final class tool_policy {
     }
 
     /**
-     * Remove a tool type's own policy so that it follows the site default again.
+     * Remove a tool type's own policy, so that a site-level type follows the site default again and
+     * a course-level type is off.
      *
      * @param int $typeid
      * @return void
@@ -167,7 +212,7 @@ final class tool_policy {
     }
 
     /**
-     * Warnings for a tool type whose Moodle services expect Moodle user ids (RELATIONS.md §2.4.1):
+     * Warnings for a tool type whose Moodle services expect Moodle user ids:
      * with a UUID sub, the tool's AGS score posts and NRPS lookups will not match Moodle users.
      *
      * @param int $typeid lti_types.id

@@ -35,6 +35,7 @@ use ltisource_eportal\local\roster_exporter;
     'output' => '',
     'includeemail' => false,
     'createmissing' => false,
+    'includesuspended' => false,
     'list' => false,
 ], [
     'h' => 'help',
@@ -55,6 +56,7 @@ Options:
  -o, --output=FILE       Write to FILE instead of standard output
      --includeemail      Include e-mail addresses (left empty by default)
      --createmissing     Assign a new v4 UUID to users who have none (default: skip them)
+     --includesuspended  Include suspended users (left out by default)
      --list              List the school codes that can be exported
  -h, --help              Print this help
 
@@ -85,7 +87,8 @@ try {
     $exporter = new roster_exporter(
         (string) $options['schoolcode'],
         !empty($options['includeemail']),
-        !empty($options['createmissing'])
+        !empty($options['createmissing']),
+        !empty($options['includesuspended'])
     );
 } catch (invalid_parameter_exception $e) {
     cli_error(get_string('error:invalidcode_schoolcode', 'ltisource_eportal'));

@@ -19,7 +19,7 @@ namespace ltisource_eportal;
 use ltisource_eportal\local\profile_fields;
 
 /**
- * Event observers: UUID immutability and clean-up (RELATIONS.md §1.1).
+ * Event observers: UUID immutability and clean-up.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -61,8 +61,11 @@ class observer {
     /**
      * When a user is deleted, delete the UUID row and log it.
      *
-     * Core deletes the user's profile data itself. The log row keeps the UUID as the audit record
-     * that this identifier was released; the privacy provider deletes log rows on request.
+     * Core deletes the user's profile data itself. The log rows, including the new 'delete' row,
+     * are kept as the audit record of which national identifier was held by whom: UUIDs follow a
+     * child across schools and should not be rewritten (V6 p.22-23, p.79). They are not purged
+     * automatically; README.md documents this. While the user exists, a privacy deletion request
+     * removes them.
      *
      * @param \core\event\user_deleted $event
      * @return void
@@ -77,5 +80,17 @@ class observer {
         }
         $DB->delete_records('ltisource_eportal_uuid', ['id' => $row->id]);
         identity::log($userid, $row->uuid, 'delete', $row->source, null);
+    }
+
+    /**
+     * When a course category is deleted, delete its organisation codes. Core fires this event for
+     * each subcategory too (core_course_category::delete_full()).
+     *
+     * @param \core\event\course_category_deleted $event
+     * @return void
+     */
+    public static function course_category_deleted(\core\event\course_category_deleted $event): void {
+        global $DB;
+        $DB->delete_records('ltisource_eportal_org', ['categoryid' => (int) $event->objectid]);
     }
 }

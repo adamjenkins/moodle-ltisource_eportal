@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Capabilities for ltisource_eportal (dev-docs/gakushu-e-portal/BUILD-BRIEFS.md §1).
+ * Capabilities for ltisource_eportal.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -52,7 +52,8 @@ $capabilities = [
             'manager' => CAP_ALLOW,
         ],
     ],
-    // Replace a user's UUID (admin only; no archetype).
+    // Assign UUIDs to users who have none while exporting the roster (export.php; admin only, no
+    // archetype). Replacing a UUID has no web route: only cli/replace_uuid.php does it.
     'ltisource/eportal:manageuuid' => [
         'riskbitmask' => RISK_PERSONAL | RISK_DATALOSS,
         'captype' => 'write',

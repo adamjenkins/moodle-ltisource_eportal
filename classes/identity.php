@@ -22,8 +22,8 @@ use ltisource_eportal\local\profile_fields;
 /**
  * Identity API: the national user identifier (利用者識別子 UUID) and the eportal* profile.
  *
- * Contract: dev-docs/gakushu-e-portal/RELATIONS.md §1.1, §1.4. The table ltisource_eportal_uuid
- * is the source of truth; the eportaluuid profile field is a mirror (decision D-1).
+ * The table ltisource_eportal_uuid is the source of truth; the eportaluuid profile field is a
+ * read-only mirror of it.
  *
  * Raw data access only: no capability checks. Callers check capabilities and context.
  *
@@ -147,8 +147,10 @@ final class identity {
     }
 
     /**
-     * Replace an existing UUID, with an audit row. Admin/CLI only: the caller checks
-     * ltisource/eportal:manageuuid. A user with no UUID gets the new one assigned (SOURCE_ADMIN).
+     * Replace an existing UUID, with an audit row. A user with no UUID gets the new one assigned
+     * (SOURCE_ADMIN). No capability check: the only caller is cli/replace_uuid.php, so shell access
+     * is the only route to replace a UUID. A future web page calling this must require
+     * ltisource/eportal:manageuuid.
      *
      * @param int $userid
      * @param string $newuuid
@@ -339,7 +341,7 @@ final class identity {
             user_profile::FIELD_ROLE => in_array($value, profile_fields::ROLES, true),
             user_profile::FIELD_GRADE => in_array($value, profile_fields::GRADES, true),
             user_profile::FIELD_SCHOOLCODE => org::is_valid_school_code($value),
-            // 2-digit JIS prefecture code, 5-digit 団体コード or 6 digits with the check digit (V-1 OPEN).
+            // 2-digit JIS prefecture code, 5-digit 団体コード or 6 digits with the check digit (V6 p.50 does not say which).
             user_profile::FIELD_ORGCODE => (bool) preg_match('/^(\d{2}|\d{5}|\d{6})$/', $value),
             user_profile::FIELD_SHUSSEKINO => (bool) preg_match('/^\d{1,4}$/', $value),
             user_profile::FIELD_SCHOOLYEAR => (bool) preg_match('/^\d{4}$/', $value),

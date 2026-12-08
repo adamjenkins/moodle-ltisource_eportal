@@ -28,7 +28,9 @@ use ltisource_eportal\identity;
 /**
  * Privacy provider for ltisource_eportal.
  *
- * - The UUID and its audit log are the subject's data, in the user context.
+ * - The UUID and its audit log are the subject's data, in the user context. Log rows are kept as
+ *   the audit record of the identifier after the user is deleted (see observer::user_deleted());
+ *   while the user exists, a deletion request removes them.
  * - Audit rows where the user was the actor, and tool policies the user last changed, are in the
  *   system context. Organisation codes the user last changed are in the category context.
  * - The eportal* profile values are core user data (subsystem core_user).
@@ -53,11 +55,13 @@ class provider implements
             'uuid' => 'privacy:metadata:uuid:uuid',
             'source' => 'privacy:metadata:uuid:source',
             'timecreated' => 'privacy:metadata:uuid:timecreated',
+            'timemodified' => 'privacy:metadata:uuid:timemodified',
         ], 'privacy:metadata:uuid');
         $collection->add_database_table('ltisource_eportal_uuid_log', [
             'userid' => 'privacy:metadata:uuidlog:userid',
             'uuid' => 'privacy:metadata:uuidlog:uuid',
             'action' => 'privacy:metadata:uuidlog:action',
+            'source' => 'privacy:metadata:uuidlog:source',
             'actorid' => 'privacy:metadata:uuidlog:actorid',
             'reason' => 'privacy:metadata:uuidlog:reason',
             'timecreated' => 'privacy:metadata:uuidlog:timecreated',
@@ -73,6 +77,7 @@ class provider implements
         $collection->add_subsystem_link('core_user', [], 'privacy:metadata:core_user');
         $collection->add_external_location_link('lti_tools', [
             'sub' => 'privacy:metadata:lti_tools:sub',
+            'for_user_id' => 'privacy:metadata:lti_tools:for_user_id',
             'roles' => 'privacy:metadata:lti_tools:roles',
             'deployment_id' => 'privacy:metadata:lti_tools:deployment_id',
             'name' => 'privacy:metadata:lti_tools:name',
@@ -162,6 +167,7 @@ class provider implements
                     $data->uuid = $row->uuid;
                     $data->source = $row->source;
                     $data->timecreated = transform::datetime($row->timecreated);
+                    $data->timemodified = transform::datetime($row->timemodified);
                 }
                 $data->log = [];
                 foreach ($DB->get_records('ltisource_eportal_uuid_log', ['userid' => $userid], 'id ASC') as $log) {

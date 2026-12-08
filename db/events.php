@@ -17,7 +17,7 @@
 /**
  * Event observers for ltisource_eportal.
  *
- * The user_updated observer is the UUID immutability contract (RELATIONS.md §1.1): whether the
+ * The user_updated observer keeps the UUID immutable: whether the
  * before_user_updated hook sees profile-field data is open, and profile fields are saved after
  * \core\user::update_user() anyway (user/editadvanced.php:223, :272, :287).
  *
@@ -40,5 +40,9 @@ $observers = [
     [
         'eventname' => '\core\event\user_deleted',
         'callback' => '\ltisource_eportal\observer::user_deleted',
+    ],
+    [
+        'eventname' => '\core\event\course_category_deleted',
+        'callback' => '\ltisource_eportal\observer::course_category_deleted',
     ],
 ];
