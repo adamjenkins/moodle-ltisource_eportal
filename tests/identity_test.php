@@ -69,7 +69,7 @@ final class identity_test extends \advanced_testcase {
     }
 
     /**
-     * After a reinstall, UUIDs kept in the mirror field are adopted into the table (D-2).
+     * After a reinstall, UUIDs kept in the mirror field are adopted into the table.
      */
     public function test_adopt_mirror_values(): void {
         global $DB;

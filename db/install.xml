@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/lti/source/eportal/db" VERSION="20261007" COMMENT="XMLDB file for ltisource_eportal (dev-docs/gakushu-e-portal/RELATIONS.md §1.3, §1.6)"
+<XMLDB PATH="mod/lti/source/eportal/db" VERSION="20261007" COMMENT="XMLDB file for ltisource_eportal: UUIDs, their audit log, organisation codes and tool policies"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../../lib/xmldb/xmldb.xsd"
 >

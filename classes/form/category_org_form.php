@@ -23,10 +23,11 @@ require_once($CFG->libdir . '/formslib.php');
 use ltisource_eportal\org;
 
 /**
- * Edit the organisation codes of one course category (RELATIONS.md §1.3).
+ * Edit the organisation codes of one course category.
  *
  * Format errors block saving; a wrong check digit or a school type outside the deployment_id
- * list is only a warning, shown after saving (SPEC E-4).
+ * list is only a warning, shown after saving (the V6 sample school code itself fails the check
+ * digit, V6 p.143).
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

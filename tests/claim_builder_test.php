@@ -95,7 +95,7 @@ final class claim_builder_test extends \advanced_testcase {
     }
 
     /**
-     * Optional claims follow the policy; unregistered values are sent empty (GT-5).
+     * Optional claims follow the policy; unregistered values are sent empty (V6 p.43).
      */
     public function test_optional_claims(): void {
         $this->resetAfterTest();
@@ -171,7 +171,7 @@ final class claim_builder_test extends \advanced_testcase {
      */
     public function test_tool_policy(): void {
         $this->resetAfterTest();
-        $this->assertFalse(tool_policy::for_lti_type(12345)->enabled, 'Opt-in: the site default is off (D-7)');
+        $this->assertFalse(tool_policy::for_lti_type(12345)->enabled, 'Opt-in: the site default is off');
 
         $typeid = $this->getDataGenerator()->get_plugin_generator('mod_lti')->create_tool_types([
             'name' => 'Tool', 'baseurl' => 'https://tool.example/launch', 'ltiversion' => '1.3.0', 'clientid' => 'abc',

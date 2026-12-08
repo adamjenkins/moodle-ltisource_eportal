@@ -17,9 +17,9 @@
 namespace ltisource_eportal;
 
 /**
- * Full IMS role URIs per the 標準モデル (RELATIONS.md §1.5; V6 p.49, 資料4 p.140-142).
+ * Full IMS role URIs per the 標準モデル (V6 p.49, 資料4 p.140-142).
  *
- * Short forms and Moodle's Administrator roles are never produced (decision D-4).
+ * Short forms and Moodle's Administrator roles are never produced.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

@@ -18,7 +18,7 @@
  * Legacy callbacks for ltisource_eportal.
  *
  * mod_lti has no Hooks-API equivalent of before_launch in 5.3
- * (dev-docs/gakushu-e-portal/RELATIONS.md §2.1), so the legacy callback is the route.
+ * (mod/lti has no db/hooks.php), so the legacy callback is the route.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

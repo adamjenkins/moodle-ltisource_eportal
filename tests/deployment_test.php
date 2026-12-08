@@ -17,7 +17,7 @@
 namespace ltisource_eportal;
 
 /**
- * Tests for deployment_id resolution (SPEC LTI-5; V6 p.50-51).
+ * Tests for deployment_id resolution (V6 p.50-51).
  *
  * @package    ltisource_eportal
  * @category   test

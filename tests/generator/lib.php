@@ -20,7 +20,7 @@ use ltisource_eportal\tool_policy;
 use ltisource_eportal\user_profile;
 
 /**
- * Data generator for ltisource_eportal (RELATIONS.md §10).
+ * Data generator for ltisource_eportal.
  *
  * Siblings may use it only when ltisource_eportal is installed (guard with \core\plugin_manager).
  * create_test_tool() follows the launch defaults of mod_lti_generator::create_tool_types().

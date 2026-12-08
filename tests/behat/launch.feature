@@ -48,7 +48,7 @@ Feature: Launch LTI 1.3 tools under the learning e-portal profile
     And the launched claim "email" should be empty
     And the launched claim "https://purl.imsglobal.org/spec/lti/claim/lis" should not match "/S0001/"
     And the launched claim "https://purl.imsglobal.org/spec/lti/claim/ext" should not match "/student1/"
-    # Known limitation (RELATIONS.md §2.3): the login request still carries Moodle's tool type id.
+    # Known limitation of Moodle 5.3 core (mod/lti/locallib.php lti_build_login_request): the login request still carries Moodle's tool type id.
     And the launched claim "login:lti_deployment_id" should match "/^\d+$/"
 
   Scenario: A teacher launch sends faculty and instructor roles and no optional data

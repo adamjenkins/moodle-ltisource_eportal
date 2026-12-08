@@ -17,7 +17,7 @@
 namespace ltisource_eportal;
 
 /**
- * Read-only value object holding a user's 学習eポータル profile (RELATIONS.md §1.4).
+ * Read-only value object holding a user's 学習eポータル profile.
  *
  * Public API: other plugins in the suite use it. It does not check capabilities.
  *

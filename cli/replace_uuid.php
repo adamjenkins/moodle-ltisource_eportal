@@ -15,7 +15,8 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * CLI: replace a user's UUID, with an audit row (decision D-8: the only replacement route).
+ * CLI: replace a user's UUID, with an audit row. This script is the only route to replace a UUID;
+ * there is no web page for it.
  *
  * V6 p.79 advises against rewriting UUIDs (「書き換えは行わない方が良い」); use this only to
  * correct a mistake, for example after the 校務支援 system re-issued an identifier.

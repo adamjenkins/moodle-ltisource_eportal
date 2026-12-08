@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Organisation codes of a course category (RELATIONS.md §1.3; owner decision 7).
+ * Organisation codes of a course category (one course category per school).
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Install steps for ltisource_eportal: the profile category and fields (RELATIONS.md §1.2).
+ * Install steps for ltisource_eportal: the profile category and fields.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -29,7 +29,7 @@
  */
 function xmldb_ltisource_eportal_install() {
     \ltisource_eportal\local\profile_fields::install();
-    // A reinstall after an uninstall (D-2 kept the fields): take the UUIDs back into the table.
+    // A reinstall after an uninstall (which keeps the fields): take the UUIDs back into the table.
     \ltisource_eportal\local\profile_fields::adopt_mirror_values();
     return true;
 }

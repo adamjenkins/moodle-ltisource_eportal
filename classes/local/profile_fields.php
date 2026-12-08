@@ -17,7 +17,7 @@
 namespace ltisource_eportal\local;
 
 /**
- * Definitions and storage helpers for the eportal* custom profile fields (RELATIONS.md §1.2).
+ * Definitions and storage helpers for the eportal* custom profile fields.
  *
  * Field creation follows core's own pattern in
  * communication/provider/matrix/classes/matrix_user_manager.php:132-181
@@ -36,7 +36,7 @@ final class profile_fields {
     /** @var string Shortname of the UUID mirror field. */
     public const UUID = 'eportaluuid';
 
-    /** @var string[] Grade codes (学年コード) [SPEC C-1; V6 p.138]. */
+    /** @var string[] Grade codes (学年コード) [V6 p.138]. */
     public const GRADES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'J1', 'J2', 'J3', 'H1', 'H2', 'H3', 'E1', 'E2', 'E3'];
 
     /** @var string[] Account types. */
@@ -137,9 +137,9 @@ final class profile_fields {
     /**
      * Adopt UUIDs left in the mirror field into the source-of-truth table.
      *
-     * Uninstalling keeps the profile fields and their data (D-2) but drops the plugin tables. On a
+     * Uninstalling keeps the profile fields and their data but drops the plugin tables. On a
      * reinstall the mirror would otherwise look like tampering and be cleared by the observer, which
-     * would destroy the national identifiers D-2 is meant to keep. Only well-formed UUIDs of
+     * would destroy the national identifiers the uninstall is meant to keep. Only well-formed UUIDs of
      * existing users that are not already in the table are adopted; each adoption is logged.
      *
      * @return int number of UUIDs adopted

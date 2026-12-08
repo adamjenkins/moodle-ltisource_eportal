@@ -17,7 +17,7 @@
 namespace ltisource_eportal;
 
 /**
- * The LTI deployment_id of the 標準モデル: S_/B_/P_ + organisation code (V6 p.50-51; SPEC LTI-5).
+ * The LTI deployment_id of the 標準モデル: S_/B_/P_ + organisation code (V6 p.50-51).
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

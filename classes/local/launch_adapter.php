@@ -21,7 +21,8 @@ use ltisource_eportal\identity;
 use ltisource_eportal\tool_policy;
 
 /**
- * The before_launch logic for mod_lti tools (RELATIONS.md §2.1-§2.3).
+ * The before_launch logic for mod_lti tools (mod/lti/locallib.php:621-636 merges the result
+ * before the id_token is signed).
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -74,7 +75,7 @@ final class launch_adapter {
         $params = claim_builder::to_mod_lti_params($claims);
 
         if (!isset($params['deployment_id'])) {
-            // Moodle's type id stays in the claim (decision D-6); record that the profile was incomplete.
+            // Moodle's type id stays in the claim; record that the profile was incomplete.
             \ltisource_eportal\event\deployment_unresolved::create([
                 'relateduserid' => (int) $USER->id,
                 'context' => \context_system::instance(),
@@ -112,7 +113,7 @@ final class launch_adapter {
      *
      * Resource link: lti_get_instance_type($instance) (mod/lti/locallib.php:463). Deep Linking: the
      * stub has no type id, so lti_get_tool_by_url_match($endpoint, course) (locallib.php:2406) is
-     * tried first, as RELATIONS.md §2.1 says. When the request is the OIDC authorisation request
+     * tried first. When the request is the OIDC authorisation request
      * (mod/lti/auth.php has already checked client_id against the type, auth.php:76-81) and
      * client_id names a different LTI 1.3 type, that type wins: a URL match can pick the wrong one
      * when two types share a domain.

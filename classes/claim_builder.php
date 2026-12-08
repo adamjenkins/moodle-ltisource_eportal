@@ -19,7 +19,7 @@ namespace ltisource_eportal;
 use ltisource_eportal\exception\deployment_unresolved;
 
 /**
- * Builds the 標準モデル identity claims of an LTI 1.3 id_token (RELATIONS.md §1.4, §2.2).
+ * Builds the 標準モデル identity claims of an LTI 1.3 id_token (V6 p.48-55, p.78-79).
  *
  * Used by mod_lti launches (through before_launch) and by mod_mexcbt, which signs its own tokens.
  *
@@ -62,9 +62,9 @@ final class claim_builder {
      * - roles => string[] of full URIs;
      * - deployment_id => string, omitted when it cannot be resolved;
      * - 'name'/'given_name'/'family_name' => display names, only when the policy allows ('' when
-     *   unregistered [GT-5]);
+     *   unregistered, V6 p.43);
      * - custom => ['grade' => …, 'classname' => …], only the keys the policy allows ('' when
-     *   unregistered [GT-5]); omitted when the policy allows neither.
+     *   unregistered, V6 p.43); omitted when the policy allows neither.
      *
      * @param bool $requiredeployment throw when deployment_id cannot be resolved
      * @return array
@@ -125,7 +125,7 @@ final class claim_builder {
      * Translate get_claims() output to mod_lti request parameter names for before_launch
      * (mapping table lti_get_jwt_claim_mapping(), mod/lti/locallib.php:128-454).
      *
-     * lis_person_sourcedid is always blanked (D-5): Moodle sends the user's idnumber and a
+     * lis_person_sourcedid is always blanked: Moodle sends the user's idnumber and a
      * callback cannot remove a key.
      *
      * @param array $claims

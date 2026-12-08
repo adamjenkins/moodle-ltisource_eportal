@@ -17,7 +17,7 @@
 namespace ltisource_eportal;
 
 /**
- * Tests for the role URI table (RELATIONS.md §1.5), row by row.
+ * Tests for the role URI table (V6 p.49, 資料4 p.140-142), row by row.
  *
  * @package    ltisource_eportal
  * @category   test
@@ -75,7 +75,7 @@ final class roles_test extends \advanced_testcase {
     }
 
     /**
-     * A site administrator is never sent as Administrator (D-4).
+     * A site administrator is never sent as Administrator.
      */
     public function test_admin_is_not_administrator(): void {
         $this->resetAfterTest();

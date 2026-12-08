@@ -15,11 +15,11 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * CLI: copy UUIDs kept by tool_oneroster into the identity table (RELATIONS.md §3.2).
+ * CLI: copy UUIDs kept by tool_oneroster into the identity table.
  *
  * For sites where tool_oneroster ran before this plugin was installed. Soft dependency: uses only
  * \tool_oneroster\api::get_user_links() and stops when tool_oneroster is absent. Never replaces a
- * differing UUID (decision D-8): conflicts are reported.
+ * differing UUID (only cli/replace_uuid.php does that): conflicts are reported.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

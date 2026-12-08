@@ -17,8 +17,7 @@
 namespace ltisource_eportal;
 
 /**
- * Read-only value object: organisation codes of a category or resolved for a context
- * (RELATIONS.md §1.3, §1.4).
+ * Read-only value object: organisation codes of a category or resolved for a context.
  *
  * @package    ltisource_eportal
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>

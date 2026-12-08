@@ -18,7 +18,7 @@
  * Uninstall steps for ltisource_eportal.
  *
  * The plugin tables are dropped by core. The eportal* custom profile fields and their data are
- * deliberately kept (decision D-2, RELATIONS.md §1.2): national UUIDs must survive a reinstall.
+ * deliberately kept: national UUIDs must survive a reinstall.
  * README.md explains how an administrator removes them by hand.
  *
  * @package    ltisource_eportal
