@@ -40,6 +40,34 @@ final class tool_policy_test extends \advanced_testcase {
     }
 
     /**
+     * The services warning sees grade sync and the member list under the mod_lti names (5.3) and under
+     * the core_ltix names that Moodle 6.0 renames them to on upgrade (ltixservice_*, MDL-90827, MDL-90828).
+     */
+    public function test_service_warnings_for_both_service_names(): void {
+        global $DB;
+        $this->resetAfterTest();
+        /** @var \mod_lti_generator $ltigen */
+        $ltigen = $this->getDataGenerator()->get_plugin_generator('mod_lti');
+        $types = [];
+        foreach (['ltiservice', 'ltixservice'] as $prefix) {
+            $typeid = $ltigen->create_tool_types([
+                'name' => 'Graded tool ' . $prefix,
+                'baseurl' => 'https://' . $prefix . '.example/launch',
+                'ltiversion' => '1.3.0',
+                'clientid' => 'client-' . $prefix,
+            ]);
+            foreach (['_gradesynchronization' => '2', '_memberships' => '1'] as $suffix => $value) {
+                $DB->insert_record('lti_types_config', ['typeid' => $typeid, 'name' => $prefix . $suffix, 'value' => $value]);
+            }
+            $types[$prefix] = $typeid;
+        }
+
+        $expected = [get_string('warning:ags', 'ltisource_eportal'), get_string('warning:nrps', 'ltisource_eportal')];
+        $this->assertSame($expected, tool_policy::get_service_warnings($types['ltiservice']));
+        $this->assertSame($expected, tool_policy::get_service_warnings($types['ltixservice']));
+    }
+
+    /**
      * A tool type a teacher adds in a course does not inherit the site default: with every
      * default on, it still gets no UUID, names, grade or class until an administrator saves a
      * policy for it. Site-level tool types keep following the default.

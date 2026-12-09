@@ -153,6 +153,29 @@ final class before_launch_test extends \advanced_testcase {
     }
 
     /**
+     * The launch route raises no debugging() of its own. On Moodle 6.0 the mod_lti lookups it used
+     * (lti_get_instance_type(), lti_get_tool_by_url_match(), lti_get_type_config()) are deprecated
+     * (MDL-90303), and a debugging() during mod/lti/auth.php with debug display on breaks the launch
+     * (MDL-90829): the page answers 500 and the tool gets no id_token.
+     */
+    public function test_before_launch_raises_no_debugging(): void {
+        global $PAGE;
+        tool_policy::save_for_lti_type($this->typeid, new tool_policy(true, tool_policy::SUBJECT_UUID, false, false, false));
+        $this->setUser($this->student);
+        $PAGE->set_course($this->course);
+        $this->resetDebugging();
+
+        $params = \ltisource_eportal\local\launch_adapter::before_launch(
+            clone $this->instance,
+            'https://tool.example/launch',
+            ['user_id' => (string) $this->student->id]
+        );
+
+        $this->assertDebuggingNotCalled();
+        $this->assertSame(self::STUDENT_UUID, $params['user_id']);
+    }
+
+    /**
      * Policy off (the site default): the launch is exactly Moodle's.
      */
     public function test_launch_without_policy(): void {

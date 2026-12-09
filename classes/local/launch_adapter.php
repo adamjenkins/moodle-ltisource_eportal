@@ -113,7 +113,7 @@ final class launch_adapter {
      *
      * Resource link: lti_get_instance_type($instance) (mod/lti/locallib.php:463). Deep Linking: the
      * stub has no type id, so lti_get_tool_by_url_match($endpoint, course) (locallib.php:2406) is
-     * tried first. When the request is the OIDC authorisation request
+     * tried first. Both through lti_compat, which uses core_ltix on Moodle 6.0. When the request is the OIDC authorisation request
      * (mod/lti/auth.php has already checked client_id against the type, auth.php:76-81) and
      * client_id names a different LTI 1.3 type, that type wins: a URL match can pick the wrong one
      * when two types share a domain.
@@ -127,10 +127,11 @@ final class launch_adapter {
         global $DB;
 
         if (!$isdeeplinking) {
-            $type = lti_get_instance_type($instance);
+            $type = lti_compat::get_instance_type($instance);
             return $type ?: null;
         }
-        $type = $endpoint !== '' ? lti_get_tool_by_url_match($endpoint, $instance->course ?? null) : null;
+        $courseid = isset($instance->course) ? (int) $instance->course : null;
+        $type = $endpoint !== '' ? lti_compat::get_tool_by_url_match($endpoint, $courseid) : null;
         $clientid = optional_param('client_id', '', PARAM_TEXT);
         if ($clientid !== '') {
             $byclient = $DB->get_records(

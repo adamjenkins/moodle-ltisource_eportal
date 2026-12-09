@@ -12,6 +12,9 @@ First build, for Moodle 5.3 only.
 - `before_launch` for mod_lti LTI 1.3 tools, opt-in per tool type: UUID `sub`, full role URIs,
   `S_`/`B_`/`P_` deployment_id, optional display names, `grade` and `classname`; idnumber,
   username, e-mail and legal names are blanked.
+- Moodle 6.0 (dev) readiness: the launch route looks tool types up through `core_ltix` where it exists,
+  so no deprecation notice is raised during `mod/lti/auth.php` (with debug display on, one broke the
+  launch, MDL-90829); the services warning also reads the `ltixservice_*` setting names.
 - Public API for the suite (`identity`, `org`, `deployment`, `roles`, `tool_policy`,
   `claim_builder`).
 - UUID roster CSV export (admin page and CLI) in the V6 Ⅱ-1.2.1 format.

@@ -219,14 +219,14 @@ final class tool_policy {
      * @return string[] translated warnings
      */
     public static function get_service_warnings(int $typeid): array {
-        global $CFG;
-        require_once($CFG->dirroot . '/mod/lti/locallib.php');
-        $config = lti_get_type_config($typeid);
+        $config = local\lti_compat::get_type_config($typeid);
+        // Moodle 6.0 renames these settings to ltixservice_* on upgrade (MDL-90827, MDL-90828).
+        $setting = fn(string $name): bool => !empty($config['ltiservice_' . $name]) || !empty($config['ltixservice_' . $name]);
         $warnings = [];
-        if (!empty($config['ltiservice_gradesynchronization'])) {
+        if ($setting('gradesynchronization')) {
             $warnings[] = get_string('warning:ags', 'ltisource_eportal');
         }
-        if (!empty($config['ltiservice_memberships'])) {
+        if ($setting('memberships')) {
             $warnings[] = get_string('warning:nrps', 'ltisource_eportal');
         }
         return $warnings;
